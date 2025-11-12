@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request for Home Leave Travel - UNOPS</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Open Sans Font Configuration -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+        
+        /* --- Styles copied for Unicity --- */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f7f9fc;
+            padding: 20px;
+        }
+
+        .notebook-page {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #ffffff; /* White paper */
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 3rem;
+        }
+
+        /* Line under inputs to simulate handwriting (UNOPS Green: #059669) */
+        .form-input-line {
+            border: none;
+            border-bottom: 1px solid #ccc;
+            padding: 4px 0;
+            margin-top: 4px;
+            transition: border-bottom-color 0.2s;
+            font-size: 0.875rem; /* text-sm equivalent */
+            line-height: 1.25rem;
+            color: #1f2937;
+            background-color: transparent;
+            width: 100%; /* Ensure width is applied */
+        }
+
+        .form-input-line:focus {
+            border-bottom-color: #059669; /* Green focus/accent color */
+            outline: none;
+        }
+        
+        /* AMENDMENT: Styles for textareas to wrap text and look like inputs */
+        textarea.form-input-line {
+            resize: none; /* No manual resize */
+            overflow: hidden; /* Hide scrollbars, auto-grows */
+            white-space: pre-wrap; /* Wrap text */
+            word-wrap: break-word; /* Break long words */
+            min-height: 1.5rem; /* Minimum height */
+            line-height: 1.25rem; /* Match input line height */
+            padding-top: 4px;
+            padding-bottom: 4px;
+        }
+
+        /* Style for block headers */
+        .section-header {
+            background-color: #eff6ff; /* Light Blue */
+            border-left: 5px solid #059669; /* Green Accent */
+            color: #1e40af; /* Dark Blue Text */
+            padding: 0.5rem 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            font-weight: 700; /* font-bold */
+            font-size: 1.25rem; /* text-xl */
+        }
+        
+        /* Utility for label/input alignment */
+        .label-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        /* --- End Unicity Styles --- */
+        
+        /* --- NEW Signature CSS (from P.84 form) --- */
+        .signature-image-container {
+            display: none;
+            border-bottom: 1px solid #ccc; /* Mimics the form line */
+            min-height: 100px; /* Ensures space is reserved on print */
+        }
+        
+        .signature-image-container img {
+            max-height: 100px; /* Constrains signature height */
+            width: auto;
+        }
+
+        /* Custom table style to match the PDF layout */
+        .home-leave-table th, .home-leave-table td {
+            padding: 0.5rem;
+            text-align: center;
+        }
+        .home-leave-table td {
+            border-right: 1px solid #e5e7eb;
+            vertical-align: middle;
+            position: relative; /* Needed for print-mirror */
+        }
+        /* AMENDMENT: Reduce font size inside table body for more space */
+        .home-leave-table td, .home-leave-table td .form-input-line {
+            font-size: 0.75rem; /* text-xs */
+        }
+        /* AMENDMENT: Ensure textareas in table match font size */
+        .home-leave-table td textarea.form-input-line {
+            font-size: 0.75rem; /* text-xs */
+            min-height: 1.25rem; /* Adjust min-height for smaller font */
+            line-height: 1.1rem;
+        }
+        .home-leave-table td:last-child {
+            border-right: none;
+        }
+        .home-leave-table thead th {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        /* Custom modal styles for pop-up consistency */
+        .unops-modal-backdrop {
+            background-color: rgba(97, 102, 114, 0.75); /* Darker backdrop */
+        }
+        .unops-modal-icon {
+            color: #2563EB; /* Blue-600 */
+            background-color: #DBEAFE; /* Blue-100 */
+        }
+        .unops-modal-close-button {
+            background-color: #2563EB;
+            color: white;
+            transition: background-color 0.15s;
+        }
+        .unops-modal-close-button:hover {
+            background-color: #1D4ED8; /* Blue-700 */
+        }
+        
+        /* Supervisor placeholder line */
+        .placeholder-line {
+            display: block;
+            height: 1.5rem;
+            border-bottom: 1px solid #ccc;
+            margin-top: 4px;
+        }
+
+        /* --- AMENDMENT: Print Solution ("Print Mirror") --- */
+        
+        /* 1. The "mirror" div that is hidden on screen */
+        .print-mirror {
+            display: none;
+            visibility: hidden;
+            font-size: 0.75rem; /* Match table font */
+            line-height: 1.1rem; /* Match table line height */
+            font-family: 'Open Sans', sans-serif;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: center;
+            padding: 4px 0;
+            color: #000;
+        }
+
+        /* 2. Print media styles */
+        @media print {
+            body {
+                background-color: white !important;
+                padding: 0 !important;
+                font-family: 'Open Sans', sans-serif;
+            }
+            .notebook-page {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 1rem !important;
+                min-height: auto !important;
+                max-width: 100% !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            
+            /* --- AMENDMENT: Prevent Page Breaks Inside Blocks --- */
+            section, .bg-red-50, .bg-yellow-100, .bg-blue-50, .bg-gray-50, .home-leave-table {
+                page-break-inside: avoid !important;
+            }
+            /* --- End Page Break Fix --- */
+
+            /* Ensure inputs look like printed text */
+            .form-input-line {
+                border: none !important;
+                border-bottom: 1px solid black !important;
+                padding: 4px 0 !important;
+                margin-top: 4px !important;
+                font-size: 0.875rem !important;
+            }
+            .home-leave-table td .form-input-line {
+                 font-size: 0.75rem !important;
+            }
+            
+            /* --- Print Solution Steps 3 & 4 --- */
+            
+            /* 3. HIDE the original textarea on print */
+            textarea.form-input-line {
+                display: none !important;
+            }
+            
+            /* 4. SHOW the "print-mirror" div on print */
+            .print-mirror {
+                display: block !important;
+                visibility: visible !important;
+                /* Ensure it mimics the line */
+                border-bottom: 1px solid #000 !important;
+                min-height: 1.25rem; /* Ensure line is visible even if empty */
+            }
+            /* Special alignment for address/itinerary */
+            .print-mirror-left {
+                text-align: left !important;
+            }
+
+            /* --- End Print Solution --- */
+
+            /* Handle disabled/readonly fields in print */
+            .form-input-line:disabled, .form-input-line[readonly] {
+                 background-color: #f0f0f0 !important;
+                 color: #333 !important;
+                 border-bottom: 1px solid #aaa !important;
+                 -webkit-print-color-adjust: exact;
+                 color-adjust: exact;
+            }
+            .form-input-line.na-field {
+                background-color: #f0f0f0 !important;
+                color: #555 !important;
+                text-align: center !important;
+                border-bottom: 1px solid #ccc !important;
+            }
+            input[type="date"] {
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+            
+            /* Ensure colored boxes print clearly */
+            .bg-yellow-100, .bg-red-50, .bg-blue-50, .bg-gray-50 {
+                background-color: #f9f9f9 !important;
+                border: 1px solid #eee !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+            .border-l-4 { border-left-width: 4px !important; }
+            .border-yellow-500 { border-color: #eab308 !important; }
+            .border-red-500 { border-color: #ef4444 !important; }
+            .border-blue-400 { border-color: #60a5fa !important; }
+            
+            /* Ensure signature image is visible */
+            .signature-image-container {
+                display: block !important;
+                min-height: 80px !important;
+                border-bottom: 1px solid #ccc !important;
+            }
+            
+            /* Ensure supervisor section is clean */
+            .supervisor-approval-section .form-input-line {
+                height: 1.5rem !important;
+                border-bottom: 1px solid #999 !important;
+            }
+            .supervisor-approval-section .placeholder-line {
+                 height: 1.5rem !important;
+                 border-bottom: 1px solid #999 !important;
+                 margin-top: 4px !important;
+                 display: block !important;
+            }
+            
+            .home-leave-table {
+                page-break-inside: avoid !important;
+            }
+            .grid { display: grid !important; }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    
+    <!-- Instructions Box (Matching Screenshot Format and placed at header level) -->
+    <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 mb-8 no-print">
+        <p class="text-sm font-normal">
+            <span class="font-bold">Instructions:</span> Complete this file and click on the **"Download PDF"** button. This open your browser's Print dialog, allowing you to select **"Save as PDF"** for a clean, document-like output. Once done, do not forget to sign the document before returning it by email to <span class="font-bold">bssc.staff.admin@unops.org</span>
+        </p>
+    </div>
+    <!-- END Instructions Box -->
+
+    <div class="notebook-page">
+        
+        <!-- Form Header (Icon removed) -->
+        <header class="mb-8 pb-4">
+            <h2 class="text-2xl font-bold mt-4 text-center text-gray-800">REQUEST FOR HOME LEAVE TRAVEL</h2>
+        </header>
+        
+
+        <form id="homeLeaveForm" class="space-y-8">
+            
+            <!-- Block 1: General Information (Compact Horizontal Layout) -->
+            <section class="space-y-6">
+                
+                <!-- Row 1: Date -->
+                <div class="flex items-center gap-2">
+                    <label for="formDate" class="block text-gray-500 font-medium text-sm whitespace-nowrap">Date:</label>
+                    <input type="date" id="formDate" class="form-input-line" style="width: 150px;" required>
+                </div>
+
+                <!-- Row 2: Staff Member Name, Index ID -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="flex items-center gap-2">
+                        <label class="block text-gray-500 font-medium text-sm whitespace-nowrap">Staff Member's Name</label>
+                        <input type="text" class="form-input-line" required>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="block text-gray-500 font-medium text-sm whitespace-nowrap">Index # / Res. Id</label>
+                        <input type="text" class="form-input-line" required>
+                    </div>
+                </div>
+
+                <!-- Row 3: Duty Station, Place of Home Leave -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="flex items-center gap-2">
+                        <label class="block text-gray-500 font-medium text-sm whitespace-nowrap">Duty Station</label>
+                        <input type="text" class="form-input-line" placeholder="City, Country" required>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="block text-gray-500 font-medium text-sm whitespace-nowrap">Place of Home Leave</label>
+                        <input type="text" class="form-input-line" placeholder="City, Country" required>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Block 2: Permanent Resident Status (Compact Horizontal) -->
+            <section class="space-y-2">
+                <div class="flex items-center gap-4 flex-wrap">
+                    <label class="block text-gray-700 font-medium text-sm whitespace-nowrap">
+                        Are you a permanent resident of the country of your current duty station?
+                    </label>
+                    <div class="flex space-x-8 flex-shrink-0">
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="permanent_resident" value="Yes" class="form-radio text-[#059669] h-4 w-4" onclick="toggleModal(this.value, 'residencyModal')" required>
+                            <span class="ml-2 text-gray-700 text-sm">Yes</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="permanent_resident" value="No" class="form-radio text-[#059669] h-4 w-4" onclick="toggleModal(this.value, 'residencyModal')">
+                            <span class="ml-2 text-gray-700 text-sm">No</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Block 3: Travel Request Table (Line removed) -->
+            <section class="space-y-6">
+                <p class="text-sm text-gray-700">I hereby request payment and authorization, for me and my dependents, to proceed on Home Leave, as follows:</p>
+                
+                <div class="w-full overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 home-leave-table">
+                        <colgroup>
+                            <col style="width: 20%;"> <!-- Traveler -->
+                            <col style="width: 12%;"> <!-- DOB -->
+                            <col style="width: 13%;"> <!-- Date From -->
+                            <col style="width: 13%;"> <!-- Date To -->
+                            <col style="width: 21%;"> <!-- Route From -->
+                            <col style="width: 21%;"> <!-- Route To -->
+                            <col style="width: 38px;"> <!-- Delete Button -->
+                        </colgroup>
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th rowspan="2" class="text-left p-2">Traveler</th>
+                                <th rowspan="2">Date of Birth</th>
+                                <th colspan="2">Dates</th>
+                                <th colspan="2">Route</th>
+                                <th rowspan="2" class="no-print"></th>
+                            </tr>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>From</th>
+                                <th>To</th>
+                            </tr>
+                        </thead>
+                        <tbody id="travelerTableBody">
+                            <!-- Row 1: Myself (Sync Source) -->
+                            <tr class="border-b">
+                                <td class="text-left p-2 font-medium">Myself</td>
+                                <td>
+                                    <input type="text" value="N/A" class="form-input-line na-field" readonly disabled>
+                                </td>
+                                <td>
+                                    <input type="date" id="myselfDateFrom" class="form-input-line" onchange="checkLeaveDuration(); syncData(this.value, 'childDateFrom');" required>
+                                </td>
+                                <td>
+                                    <input type="date" id="myselfDateTo" class="form-input-line" onchange="checkLeaveDuration(); syncData(this.value, 'childDateTo');" required>
+                                </td>
+                                <td>
+                                    <textarea rows="1" id="myselfRouteFrom" class="form-input-line" placeholder="City, Country" oninput="syncData(this.value, 'childRouteFrom'); autoGrowTextarea(this);"></textarea>
+                                </td>
+                                <td>
+                                    <textarea rows="1" id="myselfRouteTo" class="form-input-line" placeholder="City, Country" oninput="syncData(this.value, 'childRouteTo'); autoGrowTextarea(this);"></textarea>
+                                </td>
+                                <td class="no-print"></td>
+                            </tr>
+                            <!-- Row 2: Spouse (Sync Target) -->
+                            <tr class="border-b" id="spouseRow">
+                                <td>
+                                    <textarea rows="1" class="form-input-line text-center" placeholder="Spouse (name)" oninput="autoGrowTextarea(this);"></textarea>
+                                </td>
+                                <td>
+                                    <input type="text" value="N/A" class="form-input-line na-field" readonly disabled>
+                                </td>
+                                <td>
+                                    <input type="date" class="form-input-line childDateFrom">
+                                </td>
+                                <td>
+                                    <input type="date" class="form-input-line childDateTo">
+                                </td>
+                                <td>
+                                    <textarea rows="1" class="form-input-line childRouteFrom" placeholder="City, Country" oninput="autoGrowTextarea(this);"></textarea>
+                                </td>
+                                <td>
+                                    <textarea rows="1" class="form-input-line childRouteTo" placeholder="City, Country" oninput="autoGrowTextarea(this);"></textarea>
+                                </td>
+                                <td class="no-print">
+                                    <button type="button" onclick="deleteTravelerRow('spouseRow')" class="text-red-500 hover:text-red-700 font-bold text-lg">&times;</button>
+                                </td>
+                            </tr>
+                            <!-- Dependent Child rows will be injected here by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Add Row Button -->
+                <div class="text-left mt-4 no-print">
+                    <button type="button" onclick="addChildRow()" class="mt-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition duration-200 shadow-md text-sm">
+                        + Add Dependent Child Travel Row
+                    </button>
+                </div>
+            </section>
+
+            <!-- Block 4: Last Home Leave (Line removed) -->
+            <section class="space-y-6">
+                <p class="text-sm text-gray-700">Last Home Leave taken:</p>
+                <div class="w-full overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 home-leave-table">
+                         <colgroup>
+                            <col style="width: 28%;"> <!-- Traveler -->
+                            <col style="width: 20%;"> <!-- Date From -->
+                            <col style="width: 20%;"> <!-- Date To -->
+                            <col style="width: 32%;"> <!-- Destination -->
+                        </colgroup>
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th>Traveler</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Destination:</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="text-left p-2 text-sm font-medium">Myself</td>
+                                <td><input type="date" class="form-input-line"></td>
+                                <td><input type="date" class="form-input-line"></td>
+                                <td><input type="text" class="form-input-line"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Block 5: Hardship Duty Stations (MOVED) -->
+            <section class="space-y-4">
+                 <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-4 rounded-lg">
+                    <h4 class="font-bold text-red-900 mb-4">⚠️ Staff Members in Hardship Duty Stations</h4>
+                    <p class="text-sm text-red-800 mb-4">Please answer the following questions:</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <label class="block text-sm font-medium flex-grow">
+                                1. Are you availing of a UN vehicle or UN flight as part of your Home Leave travel?
+                            </label>
+                            <div class="flex space-x-8 flex-shrink-0">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="un_vehicle" value="Yes" class="form-radio text-red-600 h-4 w-4" onclick="toggleItinerary(true)">
+                                    <span class="ml-2 text-sm">Yes</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="un_vehicle" value="No" class="form-radio text-red-600 h-4 w-4" onclick="toggleItinerary(false)" checked>
+                                    <span class="ml-2 text-sm">No</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="itinerarySection" class="hidden space-y-2 pl-4">
+                            <label class="block text-sm font-medium">
+                                Please provide information on the travel mode (vehicle or flight) and itinerary (between which 2 locations will you be travelled):
+                            </label>
+                            <textarea id="itineraryDetails" class="form-input-line w-full h-16" placeholder="e.g., UN Flight, Location A to Location B..." oninput="autoGrowTextarea(this);"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Block 6: Reminders (MOVED) -->
+            <section class="space-y-6">
+                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg">
+                    <h4 class="font-bold text-yellow-900 mb-2">Reminders:</h4>
+                    <ul class="list-disc list-inside space-y-2 text-xs">
+                        <li>According to the <a href="https://unops.atlassian.net/wiki/x/vGIBMg" target="_blank" rel="noopener noreferrer" class="font-semibold underline hover:text-yellow-900">PPP</a>, staff members must spend at least seven (7) calendar days, excluding travel time, in the place of Home Leave.</li>
+                        <li>According to UNOPS' policies, the Home Leave travel entitlement is provided in the form of an advance lump sum payment. Staff members make their own travel arrangements.</li>
+                        <li>Once all qualifying criteria have been reviewed and eligibility confirmed, the entitlement payment will be included as part of your monthly salary, as applicable.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- Block 7: Important Items (Blue Box) -->
+            <section class="space-y-4">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
+                    <h4 class="font-bold text-blue-900 mb-4">Important items for your action:</h4>
+                    <ul class="list-disc list-inside space-y-2 text-xs text-blue-800">
+                        <li>Please ensure your <span class="font-bold">leave is properly requested and approved</span> in the oneUNOPS absence module prior to departure on Home Leave travel!</li>
+                        <li>Please ensure you have requested and received <span class="font-bold">Security Clearance</span> with <a href="https://dss.un.org/Welcome-to-UNDSS?returnurl=%2f" target="_blank" rel="noopener noreferrer" class="font-semibold underline hover:text-blue-900">UNDSS</a> for both legs of this official travel.</li>
+                        <li>Upon return from Home Leave travel, please <span class="font-bold">keep for 5 years the original travel documents</span> (boarding pass, air ticket, Laissez-Passez, and/or national passport containing the dates of arrival and departure) to prove compliance with the minimum length of stay in the home country.</li>
+                        <li>A staff member who is separated from service without completing the required six (6) months of service following their date of return from HomeLeave must not receive payment of separation travel expenses for themselves or their dependents (<a href="https://unops.atlassian.net/wiki/x/vGIBMg" target="_blank" rel="noopener noreferrer" class="font-semibold underline hover:text-blue-900">PPP Manage Home Leave for Staff</a>).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Block 8 & 9 Combined (Contact & Signature) -->
+            <section class="pt-6 border-t border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                    <!-- Left Column: Contact Information -->
+                    <div class="bg-gray-50 p-4 rounded-lg flex flex-col space-y-4 h-full">
+                        <p class="text-sm text-gray-700">Below, please provide your contact address and telephone number during Home Leave:</p>
+                        
+                        <div class="label-input-group">
+                            <label class="block text-gray-500 font-medium text-sm">Address:</label>
+                            <textarea id="contactAddress" class="form-input-line h-24 flex-grow" placeholder="Full Address" oninput="autoGrowTextarea(this);"></textarea>
+                        </div>
+                        <div class="label-input-group">
+                            <label class="block text-gray-500 font-medium text-sm">Phone:</label>
+                            <input type="tel" class="form-input-line" placeholder="Phone Number">
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Signature and Buttons -->
+                    <div class="flex flex-col justify-between space-y-6">
+                        <!-- Signature Upload -->
+                        <div class="label-input-group">
+                            <label class="block text-gray-500 font-medium text-sm">Staff Member's Signature</label>
+                            
+                            <div id="staffSignaturePreviewContainer" class="signature-image-container">
+                                <img id="staffSignaturePreview" src="" alt="Staff Signature">
+                            </div>
+                            
+                            <div class="no-print mt-2 space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">
+                                    Upload signature file (JPG, PNG):
+                                </label>
+                                <input type="file" id="staffSignatureUpload" onchange="previewSignature(event, 'staffSignaturePreview', 'staffSignaturePreviewContainer')" accept="image/png, image/jpeg" class="block w-full text-sm text-gray-500
+                                    file:mr-4 file:py-2 file:px-4
+                                    file:rounded-md file:border-0
+                                    file:text-sm file:font-semibold
+                                    file:bg-green-50 file:text-green-700
+                                    hover:file:bg-green-100 cursor-pointer
+                                ">
+                                
+                                <button type="button" onclick="removeSignature('staffSignatureUpload', 'staffSignaturePreview', 'staffSignaturePreviewContainer')" class="text-sm text-blue-600 hover:underline">
+                                    Remove Signature
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Reset/Download Buttons (no-print) -->
+                        <div class="no-print mt-6 flex justify-end space-x-4 w-full">
+                             <button type="button" onclick="resetForm()" class="flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-gray-700 bg-gray-200 hover:bg-gray-300 transition duration-150 shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.105 7.147L7.5 9.5a1 1 0 01-1.414 1.414L3 7.414V10a1 1 0 01-2 0V3a1 1 0 011-1h2z" clip-rule="evenodd" />
+                                    <path fill-rule="evenodd" d="M12 17V10a1 1 0 011-1h7a1 1 0 110 2h-4.898A7.002 7.002 0 013.399 12.334a1 1 0 011.885-.666A5.002 5.002 0 0014.895 12.853L12.5 15.25a1 1 0 011.414 1.414l3.586-3.586V17a1 1 0 11-2 0z" clip-rule="evenodd" />
+                                </svg>
+                                Reset Form
+                            </button>
+                            <button type="button" onclick="downloadPDF()" class="flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-green-600 hover:bg-green-700 transition duration-150 shadow-lg shadow-green-600/30">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.5 17a.5.5 0 01.5-.5h8a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-8a.5.5 0 01-.5-.5v-1zM5 13a.5.5 0 00-.5.5v1a.5.5 0 00.5.5h10a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5H5z" clip-rule="evenodd" />
+                                    <path d="M11 2a2 2 0 00-2 2v3H6a2 2 0 00-2 2v5a2 2 0 002 2h8a2 2 0 002-2v-5a2 2 0 00-2-2h-3V4a2 2 0 00-2-2zM9 4a1 1 0 011-1h3a1 1 0 011 1v3h-5V4z" />
+                                </svg>
+                                Download PDF
+                            </button>
+                        </div>
+                    </div> <!-- End Right Column -->
+                    
+                </div> <!-- End Grid -->
+            </section> <!-- End Combined Section -->
+            
+            <!-- Block 10: Supervisor Approval (Blue Box, 2-Col, for PDF) -->
+            <section class="space-y-4 pt-6 border-t border-gray-200 supervisor-approval-section">
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
+                    <h4 class="font-bold text-blue-900 mb-6">Supervisor's Approval</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
+                        <!-- Left Column -->
+                        <div class="space-y-10">
+                            <div class="label-input-group">
+                                <label class="block text-gray-500 font-medium text-sm">Supervisor's Name</label>
+                                <input type="text" class="form-input-line"> <!-- Fillable -->
+                            </div>
+                            <div class="label-input-group">
+                                <label class="block text-gray-500 font-medium text-sm">Supervisor's Title</label>
+                                <input type="text" class="form-input-line"> <!-- Fillable -->
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column -->
+                        <div class="space-y-10">
+                            <div class="label-input-group">
+                                <label class="block text-gray-500 font-medium text-sm">Supervisor's Signature</label>
+                                <div class="placeholder-line h-6"></div> <!-- Placeholder line for PDF -->
+                            </div>
+                            <div class="label-input-group">
+                                <label class="block text-gray-500 font-medium text-sm">Date</label>
+                                <div class="placeholder-line h-6"></div> <!-- Placeholder line for PDF -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </form>
+    </div> <!-- End Notebook Page -->
+
+    
+    <!-- MODAL 1: Permanent Residency -->
+    <div id="residencyModal" class="hidden fixed inset-0 z-50 overflow-y-auto no-print" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 unops-modal-backdrop transition-opacity" aria-hidden="true" onclick="toggleModal(null, 'residencyModal')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full unops-modal-icon sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title-residency">
+                                Information on Permanent Residence
+                            </h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-600">
+                                    Staff Members holding permanent residence in the country of their duty station are considered locally recruited and are generally not eligible for international entitlements (e.g., Home Leave, Education Grant, Family Visit Travel, Repatriation Grant).
+                                </p>
+                                <p class="text-sm text-gray-600 mt-2">
+                                    For more information, please consult the 
+                                    <a href="https://content.unops.org/HR-Documents/International-Entitlements-One-Pager.pdf" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 font-medium underline">
+                                        International Entitlements One-Pager
+                                    </a>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="toggleModal(null, 'residencyModal')" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 unops-modal-close-button text-base font-medium sm:ml-3 sm:w-auto sm:text-sm">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODAL 2: Leave Duration -->
+    <div id="leaveDurationModal" class="hidden fixed inset-0 z-50 overflow-y-auto no-print" aria-labelledby="modal-title-duration" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 unops-modal-backdrop transition-opacity" aria-hidden="true" onclick="toggleModal(null, 'leaveDurationModal')"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full unops-modal-icon sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title-duration">
+                                Information on Leave Duration
+                            </h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-600">
+                                    According to the <a href="https://unops.atlassian.net/wiki/x/vGIBMg" target="_blank" rel="noopener noreferrer" class="font-semibold underline text-blue-600 hover:text-blue-800">PPP</a>, staff members must spend at least 7 calendar days, excluding travel time, in the place of Home Leave.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="toggleModal(null, 'leaveDurationModal')" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 unops-modal-close-button text-base font-medium sm:ml-3 sm:w-auto sm:text-sm">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    
+    /**
+     * Auto-grows a textarea element based on its content.
+     * @param {HTMLTextAreaElement} element - The textarea element.
+     */
+    function autoGrowTextarea(element) {
+        if (element) {
+            // Reset height to a small value to force scrollHeight recalculation
+            element.style.height = '1px'; 
+            // Set height to the full scrollHeight
+            element.style.height = (element.scrollHeight) + 'px';
+        }
+    }
+
+    /**
+     * Toggles the visibility of the itinerary section.
+     * @param {boolean} show - Whether to show the section.
+     */
+    function toggleItinerary(show) {
+        const section = document.getElementById('itinerarySection');
+        if (show) {
+            section.classList.remove('hidden');
+        } else {
+            section.classList.add('hidden');
+        }
+    }
+
+    /**
+     * Toggles the visibility of a specified modal.
+     * @param {string | null} value - The value that triggered the toggle (e.g., 'Yes' or 'No').
+     * @param {string} modalId - The ID of the modal to toggle.
+     */
+    function toggleModal(value, modalId) {
+        const modal = document.getElementById(modalId);
+        if (value === 'Yes') {
+            modal.classList.remove('hidden');
+        } else {
+            modal.classList.add('hidden');
+        }
+    }
+    
+    /**
+     * Returns today's date in YYYY-MM-DD format.
+     * @returns {string} Today's date string.
+     */
+    function getTodayDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Checks the duration of the staff member's leave.
+     * Shows a modal if the duration is 7 days or less.
+     */
+    function checkLeaveDuration() {
+        const fromDateStr = document.getElementById('myselfDateFrom').value;
+        const toDateStr = document.getElementById('myselfDateTo').value;
+
+        if (fromDateStr && toDateStr) {
+            try {
+                // Use UTC dates to avoid timezone issues in calculation
+                const fromDate = new Date(fromDateStr + 'T00:00:00Z');
+                const toDate = new Date(toDateStr + 'T00:00:00Z');
+                
+                // Calculate the difference in time
+                const timeDiff = toDate.getTime() - fromDate.getTime();
+                
+                // Calculate the difference in days
+                const dayDiff = Math.round(timeDiff / (1000 * 3600 * 24));
+
+                // Show warning if duration is 7 days or less
+                if (dayDiff <= 7) {
+                    toggleModal('Yes', 'leaveDurationModal');
+                } else {
+                    // Automatically close if they correct it
+                    toggleModal('No', 'leaveDurationModal');
+                }
+            } catch (e) {
+                console.error("Error parsing dates for duration check:", e);
+            }
+        }
+    }
+
+    /**
+     * Generates a unique ID for new rows.
+     * @returns {string} A unique ID.
+     */
+    function generateUniqueId() {
+        return 'child_' + Math.random().toString(36).substring(2, 9);
+    }
+    
+    /**
+     * Syncs data from the "Myself" row to all child rows.
+     * @param {string} value - The new value from the source input.
+     * @param {string} targetClass - The class name of the target inputs to update.
+     */
+    function syncData(value, targetClass) {
+        const targets = document.querySelectorAll(`.${targetClass}`);
+        targets.forEach(input => {
+            input.value = value;
+            // Trigger auto-grow on the synced elements
+            if (input.tagName === 'TEXTAREA') {
+                autoGrowTextarea(input);
+            }
+        });
+    }
+
+    /**
+     * Adds a new row for a dependent child to the travel table.
+     * Pre-fills data from the "Myself" row.
+     */
+    function addChildRow() {
+        const container = document.getElementById('travelerTableBody');
+        const uniqueId = generateUniqueId();
+        
+        // Get current values from "Myself" row for pre-filling
+        const dateFrom = document.getElementById('myselfDateFrom').value;
+        const dateTo = document.getElementById('myselfDateTo').value;
+        const routeFrom = document.getElementById('myselfRouteFrom').value;
+        const routeTo = document.getElementById('myselfRouteTo').value;
+
+        const tr = document.createElement('tr');
+        tr.className = 'border-b';
+        tr.id = uniqueId;
+        
+        tr.innerHTML = `
+            <td>
+                <textarea rows="1" class="form-input-line text-center" placeholder="Dependent Child" oninput="autoGrowTextarea(this);"></textarea>
+            </td>
+            <td>
+                <input type="date" class="form-input-line">
+            </td>
+            <td>
+                <input type="date" class="form-input-line childDateFrom" value="${dateFrom}">
+            </td>
+            <td>
+                <input type="date" class="form-input-line childDateTo" value="${dateTo}">
+            </td>
+            <td>
+                <textarea rows="1" class="form-input-line childRouteFrom" placeholder="City, Country" oninput="autoGrowTextarea(this);">${routeFrom}</textarea>
+            </td>
+            <td>
+                <textarea rows="1" class="form-input-line childRouteTo" placeholder="City, Country" oninput="autoGrowTextarea(this);">${routeTo}</textarea>
+            </td>
+            <td class="no-print">
+                <button type="button" onclick="deleteTravelerRow('${uniqueId}')" class="text-red-500 hover:text-red-700 font-bold text-lg">&times;</button>
+            </td>
+        `;
+        container.appendChild(tr);
+        
+        // Resize new textareas after they are added and populated
+        const newRow = document.getElementById(uniqueId);
+        newRow.querySelectorAll('textarea.form-input-line').forEach(autoGrowTextarea);
+    }
+
+    /**
+     * Deletes a traveler row from the table.
+     * @param {string} rowId - The ID of the <tr> element to delete.
+     */
+    function deleteTravelerRow(rowId) {
+        // Special case for spouse: just clear the inputs, don't remove the row
+        if (rowId === 'spouseRow') {
+            const spouseRow = document.getElementById('spouseRow');
+            const fields = spouseRow.querySelectorAll('input, textarea');
+            fields.forEach(field => {
+                if (field.type !== 'text' || !field.readOnly) {
+                     field.value = '';
+                }
+                if (field.placeholder === 'Spouse (name)') {
+                    field.value = ''; // Clear name
+                }
+                if (field.classList.contains('na-field')) {
+                    field.value = 'N/A';
+                }
+                if (field.tagName === 'TEXTAREA') {
+                    autoGrowTextarea(field);
+                }
+            });
+            // Re-sync with 'Myself' data after clearing
+            syncData(document.getElementById('myselfDateFrom').value, 'childDateFrom');
+            syncData(document.getElementById('myselfDateTo').value, 'childDateTo');
+            syncData(document.getElementById('myselfRouteFrom').value, 'childRouteFrom');
+            syncData(document.getElementById('myselfRouteTo').value, 'childRouteTo');
+        } else {
+            // Normal delete for child rows
+            const row = document.getElementById(rowId);
+            if (row) {
+                row.remove();
+            }
+        }
+    }
+    
+    /**
+     * Handles the file upload for the signature.
+     * @param {Event} event - The file input change event.
+     * @param {string} previewId - The ID of the <img> tag.
+     * @param {string} containerId - The ID of the <img> container.
+     */
+    function previewSignature(event, previewId, containerId) {
+        const file = event.target.files[0];
+        const previewContainer = document.getElementById(containerId);
+        const previewImage = document.getElementById(previewId);
+
+        if (file && (file.type === "image/png" || file.type === "image/jpeg")) {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block'; 
+            };
+            
+            reader.readAsDataURL(file);
+        } else {
+            removeSignature(event.target.id, previewId, containerId);
+        }
+    }
+
+    /**
+     * Clears the signature preview and resets the file input.
+     * @param {string} inputId - The ID of the <input type="file">.
+     * @param {string} previewId - The ID of the <img> tag.
+     * @param {string} containerId - The ID of the <img> container.
+     */
+    function removeSignature(inputId, previewId, containerId) {
+        const previewContainer = document.getElementById(containerId);
+        const previewImage = document.getElementById(previewId);
+        const fileInput = document.getElementById(inputId);
+
+        previewImage.src = "";
+        previewContainer.style.display = 'none'; // Hide the preview
+        
+        if(fileInput) {
+            fileInput.value = null; // Reset the file input field
+        }
+    }
+    
+    /**
+     * Resets the entire form fields.
+     */
+    function resetForm() {
+        document.getElementById('homeLeaveForm').reset();
+        
+        // Remove dynamically added child rows
+        const container = document.getElementById('travelerTableBody');
+        const rows = container.querySelectorAll('tr');
+        for(let i = rows.length - 1; i >= 2; i--) {
+             if(rows[i].id !== 'spouseRow') {
+                rows[i].remove();
+             }
+        }
+        
+        // Re-add one default child row
+        addChildRow();
+        
+        // Reset signatures
+        removeSignature('staffSignatureUpload', 'staffSignaturePreview', 'staffSignaturePreviewContainer');
+        
+        // Reset conditional sections
+        toggleItinerary(false);
+        
+        // Reset modals
+        toggleModal(null, 'residencyModal');
+        toggleModal(null, 'leaveDurationModal');
+        
+        // Set today's date
+        document.getElementById('formDate').value = getTodayDate();
+        
+        // Reset heights of all textareas
+        document.querySelectorAll('textarea.form-input-line').forEach(textarea => {
+            textarea.style.height = 'auto';
+            autoGrowTextarea(textarea);
+        });
+    }
+    
+    /**
+     * Simulates downloading the data as a PDF by triggering the browser's print function.
+     */
+    function downloadPDF() {
+        window.print();
+    }
+    
+    // --- AMENDMENT: Print Mirror Solution ---
+    
+    /**
+     * Creates hidden "mirror" divs for all textareas
+     * that will be shown on print.
+     */
+    function beforePrint() {
+        const textareas = document.querySelectorAll('textarea.form-input-line');
+        textareas.forEach(ta => {
+            let mirror = ta.nextElementSibling;
+            // Create mirror if it doesn't exist
+            if (!mirror || !mirror.classList.contains('print-mirror')) {
+                mirror = document.createElement('div');
+                mirror.classList.add('print-mirror');
+                // Align left if it's an address/itinerary field
+                if (ta.id === 'contactAddress' || ta.id === 'itineraryDetails') {
+                    mirror.classList.add('print-mirror-left');
+                }
+                ta.parentNode.insertBefore(mirror, ta.nextSibling);
+            }
+            // Sync text content (preserve newlines)
+            mirror.textContent = ta.value;
+        });
+    }
+
+    /**
+     * Removes the "mirror" divs after printing.
+     */
+    function afterPrint() {
+        const mirrors = document.querySelectorAll('.print-mirror');
+        mirrors.forEach(mirror => {
+            mirror.remove();
+        });
+    }
+    
+    // Attach the print event listeners
+    if (window.matchMedia) {
+        let mediaQueryList = window.matchMedia('print');
+        mediaQueryList.addListener((mql) => {
+            if (mql.matches) {
+                beforePrint();
+            } else {
+                afterPrint();
+            }
+        });
+    }
+    
+    // Fallback for browsers that don't support mql.addListener
+    window.onbeforeprint = beforePrint;
+    window.onafterprint = afterPrint;
+    
+
+    // Initialize form elements on page load
+    window.onload = () => {
+        // Set today's date as default
+        document.getElementById('formDate').value = getTodayDate();
+        // Add one default child row on load
+        addChildRow();
+        
+        // Apply autoGrow to any textareas that might have default content
+        document.querySelectorAll('textarea.form-input-line').forEach(autoGrowTextarea);
+    };
+
+</script>
+
+</body>
+</html>
